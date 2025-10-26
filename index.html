@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DGS AI Fair - Visitor Check-in</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .header {
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            background: #f0f0f0;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0.5rem;
+        }
+        
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .qr-display {
+            margin: 2rem 0;
+            padding: 2rem;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .scanner-container {
+            margin: 2rem 0;
+        }
+        
+        #video {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+        }
+        
+        .status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .visitor-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: left;
+        }
+        
+        .setup-section {
+            background: #fff3cd;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .setup-section h3 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+        
+        .setup-section p {
+            color: #856404;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 DGS AI Fair</h1>
+            <p>Visitor Check-in System</p>
+        </div>
+        
+        <div class="setup-section">
+            <h3>⚙️ Setup Required</h3>
+            <p>Before using this system, please set up your Google Sheets integration in the Settings tab.</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('register')">Register</button>
+            <button class="tab" onclick="switchTab('checkin')">Check-in</button>
+            <button class="tab" onclick="switchTab('settings')">Settings</button>
+        </div>
+        
+        <!-- Registration Tab -->
+        <div id="register" class="tab-content active">
+            <h2>👤 Visitor Registration</h2>
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="visitorName">Full Name *</label>
+                    <input type="text" id="visitorName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="visitorEmail">Email</label>
+                    <input type="email" id="visitorEmail">
+                </div>
+                
+                <div class="form-group">
+                    <label for="visitorPhone">Phone Number</label>
+                    <input type="tel" id="visitorPhone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="visitorType">Visitor Type *</label>
+                    <select id="visitorType" required>
+                        <option value="">Select type...</option>
+                        <option value="Student">Student</option>
+                        <option value="Parent">Parent</option>
+                        <option value="Teacher">Teacher</option>
+                        <option value="Industry Professional">Industry Professional</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn">Generate QR Code</button>
+            </form>
+            
+            <div id="qrResult" class="qr-display" style="display: none;">
+                <h3>Your QR Code</h3>
+                <div id="qrcode"></div>
+                <p>Save this QR code for check-in at the event!</p>
+                <button onclick="downloadQR()" class="btn">Download QR Code</button>
+            </div>
+        </div>
+        
+        <!-- Check-in Tab -->
+        <div id="checkin" class="tab-content">
+            <h2>📱 QR Code Check-in</h2>
+            
+            <div class="scanner-container">
+                <button id="startScan" class="btn" onclick="startScanner()">Start Camera Scanner</button>
+                <button id="stopScan" class="btn" onclick="stopScanner()" style="display: none;">Stop Scanner</button>
+                
+                <video id="video" style="display: none;"></video>
+                <canvas id="canvas" style="display: none;"></canvas>
+            </div>
+            
+            <div style="margin: 1rem 0;">
+                <p>Or enter visitor ID manually:</p>
+                <div class="form-group">
+                    <input type="text" id="manualId" placeholder="Enter Visitor ID">
+                    <button onclick="manualCheckin()" class="btn">Check In</button>
+                </div>
+            </div>
+            
+            <div id="checkinResult"></div>
+        </div>
+        
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <h2>⚙️ Google Sheets Setup</h2>
+            
+            <div class="form-group">
+                <label for="sheetUrl">Google Sheets URL *</label>
+                <input type="url" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/...">
+                <small>Make sure your sheet is publicly editable or use Google Apps Script</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="apiKey">Google Sheets API Key (Optional)</label>
+                <input type="text" id="apiKey" placeholder="Your Google Sheets API key">
+            </div>
+            
+            <button onclick="saveSettings()" class="btn">Save Settings</button>
+            <button onclick="testConnection()" class="btn">Test Connection</button>
+            
+            <div id="settingsStatus"></div>
+            
+            <div style="margin-top: 2rem; text-align: left;">
+                <h3>Quick Setup Instructions:</h3>
+                <ol style="margin-left: 1rem; line-height: 1.6;">
+                    <li>Create a new Google Sheet</li>
+                    <li>Add headers: ID, Name, Email, Phone, Type, Registration Time, Check-in Time, Status</li>
+                    <li>Share the sheet with "Anyone with the link can edit"</li>
+                    <li>Copy the sheet URL and paste it above</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
